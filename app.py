@@ -1,184 +1,397 @@
-#CONST
-AUTOR = 'Konrad Siwczyk'
-PRZEDMIOT = 'Podstawy niezawodności'
-PROWADZACY_PRZEDMIOT = 'mgr inz. A.Pawlak'
-TEMAT_ZADANIA = 'Wyznaczenie empirycznych wskaźników niezawodności: F(t), R(t), f(t), λ(t), ET na podstawie próby losowej.'
-KOMUNIKAT_BŁEDU = 'Coś poszło nie tak, sprawdz ponownie.'
-CZAS_OCZEKIWANIA = 2
+"""
+Program do wyznaczania empirycznych wskaźników niezawodności.
 
-#MODUŁY
+Autor: Konrad Siwczyk
+Przedmiot: Podstawy niezawodności
+Prowadzący: mgr inż. A.Pawlak
+Temat: Wyznaczenie empirycznych wskaźników niezawodności: F(t), R(t), f(t), λ(t), ET
+       na podstawie próby losowej.
+"""
+
 import time
 import matplotlib.pyplot as plt
-#+-+-+-+-+-+-+-+-+-APP+-+-+-+-+-+-+-+-+-#
+from typing import List, Tuple
 
-#INFORMACJE POWITALNE
-print("AUTOR: \n{}".format(AUTOR))
-print("{},{}".format(PRZEDMIOT, PROWADZACY_PRZEDMIOT))
-print("Temat wykonywanego zadania: {}".format(TEMAT_ZADANIA))
 
-#DEKLARACJA ILOŚCI DANYCH ORAZ SUMY DANYCH
-print("Podaj liczbę danych do zadeklarowania:")
-liczbaDanych = int(input())
-#jesli beda jakies dane wystepowac to:
-if liczbaDanych > 0:
-    #podaj sumę liczb
-    print("Podaj sumę liczb danych:")
-    #wprowadz sumę liczb, *suma liczb danych musi byc calkowita*
-    sumaLiczbDanych = int(input())
-    print("Liczba danych oraz suma liczb danych zostały zadeklarowane!\n")
-    print("Wprowadzone dane prezentują się następująco:\nLiczba danych do zadreklarowania: {}.\nSuma zadreklarowanych liczb: {}.".format(liczbaDanych, sumaLiczbDanych))
-    #Ustalenie pierwszej wprowadzanej liczby przez użytkownika, język Python domyślnie dla pierwszej wartości przypisuje 0.
-    #Dla poprawności wyświetlania wartości zostanie przez nas zadeklarowana wartość 1.
-    startowaWartoscWprowadzanychDanych = 1
-    #Deklaracja listy do przechowywania wartości wprowadzanych przez użytkownika oraz deklaracja jej długości
-    wprowadzoneDane = []
-    #Do funkcji len została dodana zmienna 'startowaWartoscWprowadzanychDanych' o wartości 1, gdyż domyślna pozycja startowa przesuneła się o 1 do przodu.
-    dlugoscListyWprowadzoneDane = liczbaDanych + startowaWartoscWprowadzanychDanych
-    #Użycie pętli for w celu wprowadzenia danych przez użytkownika.
-    tempSumNumbers = 0
-    pozostałoElementowDoWpisania = 0
-    pozostałaSumaElementowDoWpisania = 0
-    for liczbaIteracji in range(startowaWartoscWprowadzanychDanych, dlugoscListyWprowadzoneDane):
-        print("Wprowadz {} liczbę: ".format(liczbaIteracji))
-        #Podanie wartosci przez użytkownika, wymuszenie na użytkowniku podanie liczby o typie integer - czyli całkowitej
-        #Przypisanie podanej wartości do zmiennej 'liczba'
-        liczba = int(input())
-        if liczba >= 0:
-            if liczbaIteracji < dlugoscListyWprowadzoneDane:
-                        #Dodanie wartości zmiennej 'liczba' do wcześniej utworzonej listy 'wprowadzoneDane'
-                        wprowadzoneDane.append(liczba)
-                        #Aktualnie wprowadzone dane do tablicy 'wprowadzoneDane'
-                        print("Aktualnie wprowadzone dane: {}".format(wprowadzoneDane))
-                        #Deklaracja 'zmiennej pomocniczej' o nazwie 'tempSumNumbers' -> Zmienna ma za zadanie zliczać obecną sumę wpisanych elementów do tablicy 
-                        tempSumNumbers = tempSumNumbers + liczba
-                        #Informacja o ilości pozostałych elementów do zadeklarowania
-                        pozostałoElementowDoWpisania = liczbaDanych - liczbaIteracji
-                        print("Do wypełnienia wszystkich zadeklarowanych liczb pozostało Ci {} liczb.".format(pozostałoElementowDoWpisania))
-                        #Informacja o sumie elementów jaka pozostała do zadreklarowania
-                        pozostałaSumaElementowDoWpisania = sumaLiczbDanych - tempSumNumbers
-                        print("Musisz jeszcze zadeklarować elementy o łącznej sumie: {}.".format(pozostałaSumaElementowDoWpisania))
-            elif liczbaIteracji == liczbaDanych and liczbaDanych == dlugoscListyWprowadzoneDane:    
-                if sumaLiczbDanych == tempSumNumbers:
-                    print("Aktualne dane: ", wprowadzoneDane)
-                    print("Wartości zostały wprowadzone poprawnie i przeszły kontrole zgodności.")
+# Stałe konfiguracyjne
+AUTOR = 'Konrad Siwczyk'
+PRZEDMIOT = 'Podstawy niezawodności'
+PROWADZACY_PRZEDMIOT = 'mgr inż. A.Pawlak'
+TEMAT_ZADANIA = ('Wyznaczenie empirycznych wskaźników niezawodności: '
+                 'F(t), R(t), f(t), λ(t), ET na podstawie próby losowej.')
+KOMUNIKAT_BLEDU = 'Coś poszło nie tak, sprawdź ponownie.'
+CZAS_OCZEKIWANIA = 2
+
+
+def wyswietl_naglowek():
+    """Wyświetla informacje powitalne programu."""
+    print(f"AUTOR: \n{AUTOR}")
+    print(f"{PRZEDMIOT}, {PROWADZACY_PRZEDMIOT}")
+    print(f"Temat wykonywanego zadania: {TEMAT_ZADANIA}\n")
+
+
+def pobierz_liczbe_calkowita(komunikat: str, walidacja=None) -> int:
+    """
+    Pobiera liczbę całkowitą od użytkownika z walidacją.
+
+    Args:
+        komunikat: Tekst wyświetlany użytkownikowi
+        walidacja: Opcjonalna funkcja walidująca (zwraca True jeśli OK)
+
+    Returns:
+        Poprawnie wprowadzona liczba całkowita
+    """
+    while True:
+        try:
+            liczba = int(input(komunikat))
+            if walidacja is None or walidacja(liczba):
+                return liczba
             else:
-                print(KOMUNIKAT_BŁEDU)
+                print(KOMUNIKAT_BLEDU)
+        except ValueError:
+            print("Błąd: Wprowadź liczbę całkowitą!")
+        except KeyboardInterrupt:
+            print("\nPrzerwano przez użytkownika.")
+            exit(0)
+
+
+def pobierz_dane() -> Tuple[List[int], int]:
+    """
+    Pobiera dane od użytkownika z pełną walidacją.
+
+    Returns:
+        Tuple zawierający listę danych i ich sumę
+    """
+    print("=" * 60)
+    print("WPROWADZANIE DANYCH".center(60))
+    print("=" * 60)
+
+    liczba_danych = pobierz_liczbe_calkowita(
+        "Podaj liczbę danych do zadeklarowania: ",
+        lambda x: x > 0
+    )
+
+    suma_danych = pobierz_liczbe_calkowita(
+        "Podaj sumę liczb danych: ",
+        lambda x: x >= 0
+    )
+
+    print(f"\nLiczba danych: {liczba_danych}")
+    print(f"Suma danych: {suma_danych}\n")
+
+    wprowadzone_dane = []
+    suma_tymczasowa = 0
+
+    for i in range(1, liczba_danych + 1):
+        pozostalo_elementow = liczba_danych - i + 1
+        pozostala_suma = suma_danych - suma_tymczasowa
+
+        print(f"\n[{i}/{liczba_danych}] Wprowadź {i}. liczbę: ", end="")
+
+        liczba = pobierz_liczbe_calkowita(
+            "",
+            lambda x: x >= 0 and x <= pozostala_suma
+        )
+
+        wprowadzone_dane.append(liczba)
+        suma_tymczasowa += liczba
+
+        print(f"Aktualnie wprowadzone dane: {wprowadzone_dane}")
+        print(f"Pozostało {pozostalo_elementow - 1} liczb do wprowadzenia.")
+        print(f"Pozostała suma do rozdzielenia: {pozostala_suma - liczba}")
+
+    # Walidacja końcowa sumy
+    if suma_tymczasowa != suma_danych:
+        print(f"\nBŁĄD: Suma wprowadzonych liczb ({suma_tymczasowa}) "
+              f"nie zgadza się z zadeklarowaną sumą ({suma_danych})!")
+        print("Wprowadź dane ponownie.")
+        return pobierz_dane()
+
+    print("\n" + "=" * 60)
+    print("DANE WPROWADZONE POPRAWNIE")
+    print("=" * 60)
+    print(f"Dane: {wprowadzone_dane}")
+    print(f"Suma: {suma_tymczasowa}")
+    print("=" * 60)
+
+    return wprowadzone_dane, suma_danych
+
+
+def oblicz_dystrybuante(dane: List[int], suma: int):
+    """
+    Oblicza i wyświetla empiryczną dystrybuantę F*(t).
+
+    Args:
+        dane: Lista wartości danych
+        suma: Suma wszystkich danych
+    """
+    print("\n" + "=" * 60)
+    print("OBLICZANIE DYSTRYBUANTY F*(t)")
+    print("=" * 60)
+    time.sleep(CZAS_OCZEKIWANIA)
+
+    wyniki = [0.0]  # F*(0) = 0
+    suma_skumulowana = 0
+
+    for i, wartosc in enumerate(dane, start=1):
+        suma_skumulowana += wartosc
+        dystrybuanta = suma_skumulowana / suma
+        wyniki.append(round(dystrybuanta, 3))
+        print(f"F*({i}) = {wyniki[i]:.3f}")
+
+    # Wykres
+    plt.figure(figsize=(10, 6))
+    plt.plot(range(len(wyniki)), wyniki, marker='o', linewidth=2)
+    plt.grid(True, alpha=0.3)
+    plt.xlabel('t')
+    plt.ylabel('F*(t)')
+    plt.title('Empiryczna dystrybuanta F*(t)')
+    plt.tight_layout()
+    plt.show()
+
+
+def oblicz_niezawodnosc(dane: List[int], suma: int):
+    """
+    Oblicza i wyświetla empiryczną funkcję niezawodności R*(t).
+
+    Args:
+        dane: Lista wartości danych
+        suma: Suma wszystkich danych
+    """
+    print("\n" + "=" * 60)
+    print("OBLICZANIE FUNKCJI NIEZAWODNOŚCI R*(t)")
+    print("=" * 60)
+    time.sleep(CZAS_OCZEKIWANIA)
+
+    wyniki = [1.0]  # R*(0) = 1
+    suma_skumulowana = 0
+
+    for i, wartosc in enumerate(dane, start=1):
+        suma_skumulowana += wartosc
+        niezawodnosc = (suma - suma_skumulowana) / suma
+        wyniki.append(round(niezawodnosc, 3))
+        print(f"R*({i}) = {wyniki[i]:.3f}")
+
+    # Wykres
+    plt.figure(figsize=(10, 6))
+    plt.plot(range(len(wyniki)), wyniki, marker='o', linewidth=2, color='green')
+    plt.grid(True, alpha=0.3)
+    plt.xlabel('t')
+    plt.ylabel('R*(t)')
+    plt.title('Empiryczna funkcja niezawodności R*(t)')
+    plt.tight_layout()
+    plt.show()
+
+
+def oblicz_gestosc(dane: List[int], suma: int):
+    """
+    Oblicza i wyświetla empiryczną funkcję gęstości prawdopodobieństwa f*(t).
+
+    Args:
+        dane: Lista wartości danych
+        suma: Suma wszystkich danych
+    """
+    print("\n" + "=" * 60)
+    print("OBLICZANIE FUNKCJI GĘSTOŚCI PRAWDOPODOBIEŃSTWA f*(t)")
+    print("=" * 60)
+
+    if len(dane) >= 10:
+        print("UWAGA: Przy obliczaniu gęstości zalecane jest maksymalnie 9 liczb!")
+        odpowiedz = input("Czy chcesz kontynuować? (t/n): ").lower()
+        if odpowiedz != 't':
+            return
+
+    time.sleep(CZAS_OCZEKIWANIA)
+
+    wyniki = [0.0]  # f*(0) = 0
+
+    print(f"f*(0) = 0.000")
+
+    for i, wartosc in enumerate(dane, start=1):
+        # Zakładamy Δt = 1
+        gestosc = wartosc / suma
+        wyniki.append(round(gestosc, 3))
+        print(f"f*({i}) = {wyniki[i]:.3f}")
+
+    # Wykres
+    plt.figure(figsize=(10, 6))
+    plt.bar(range(len(wyniki)), wyniki, alpha=0.7, color='orange')
+    plt.plot(range(len(wyniki)), wyniki, marker='o', linewidth=2, color='red')
+    plt.grid(True, alpha=0.3)
+    plt.xlabel('t')
+    plt.ylabel('f*(t)')
+    plt.title('Empiryczna funkcja gęstości prawdopodobieństwa f*(t)')
+    plt.tight_layout()
+    plt.show()
+
+
+def oblicz_intensywnosc_uszkodzen(dane: List[int], suma: int):
+    """
+    Oblicza i wyświetla empiryczną funkcję intensywności uszkodzeń λ*(t).
+
+    Args:
+        dane: Lista wartości danych
+        suma: Suma wszystkich danych
+    """
+    print("\n" + "=" * 60)
+    print("OBLICZANIE FUNKCJI INTENSYWNOŚCI USZKODZEŃ λ*(t)")
+    print("=" * 60)
+
+    if len(dane) >= 10:
+        print("UWAGA: Przy obliczaniu intensywności zalecane jest maksymalnie 9 liczb!")
+        odpowiedz = input("Czy chcesz kontynuować? (t/n): ").lower()
+        if odpowiedz != 't':
+            return
+
+    time.sleep(CZAS_OCZEKIWANIA)
+
+    wyniki = [0.0]  # λ*(0) = 0
+
+    print(f"λ*(0) = 0.000")
+
+    suma_skumulowana = 0
+
+    for i, wartosc in enumerate(dane, start=1):
+        pozostala_suma = suma - suma_skumulowana
+        if pozostala_suma > 0:
+            # λ*(t) = f*(t) / R*(t)
+            # Zakładamy Δt = 1
+            intensywnosc = wartosc / pozostala_suma
+            wyniki.append(round(intensywnosc, 3))
+            print(f"λ*({i}) = {wyniki[i]:.3f}")
         else:
-            print(KOMUNIKAT_BŁEDU)
-print("Trwa ładowanie danych ...")
-time.sleep(CZAS_OCZEKIWANIA)
-print("############################################################")
-menuString = 'MENU'.center(10)
-print("{}".format(menuString))
-print("############################################################")
-print("1. Obliczanie dystrybuanty F*(t)")
-print("2. Obliczanie funkcji niezawodności R*(t)")
-print("3. Obliczanie funkcji gęstości prawdopodobieństwa f*(t)")
-print("4. Obliczanie funkcji intensywności uszkodzeń lambda*(t)")
-print("5. Obliczanie ET")
-print("6. Koniec programu")
-print("############################################################")
-wybierzOpcje = input('Klinij liczbę od 1 do 6, aby wybrać daną opcje\n')
-time.sleep(CZAS_OCZEKIWANIA)                
+            wyniki.append(0.0)
+            print(f"λ*({i}) = 0.000 (brak pozostałych elementów)")
 
-def sumowanieWartosci(liczbaIteracji, wprowadzoneDane):
-    suma = 0
-    for liczbaIteracjiSumowanieWartosci in range(liczbaIteracji):
-        suma = suma + wprowadzoneDane[liczbaIteracjiSumowanieWartosci]
-    return suma
-if wybierzOpcje == '1':
-    print("Wybrano: Obliczanie dystrybuanty F*(t)")
-    time.sleep(CZAS_OCZEKIWANIA)
-    wynikiDystrybuanta = []
-    pomSumaElementow = 0
-    pierwszaWartoscEmpirycznaDystrybuanty = 0
-    wynikiDystrybuanta.append(pierwszaWartoscEmpirycznaDystrybuanty)
-    for liczbaIteracji in range(1, len(wprowadzoneDane)):
-        pomSumaElementow = pomSumaElementow + wprowadzoneDane[liczbaIteracji]
-        wynikDystrybuanta = pomSumaElementow / sumaLiczbDanych
-        wynikiDystrybuanta.append(round(wynikDystrybuanta, 3))
-        print("Empiryczna wartosc dystrybuanty dla wartości {} to: {}".format(liczbaIteracji, wynikiDystrybuanta[liczbaIteracji]))
-    plt.grid(True)
-    plt.plot(wynikiDystrybuanta)
-elif wybierzOpcje == '2':
-    print("Wybrano: Obliczanie funkcji niezawodności R*(t)")
-    time.sleep(CZAS_OCZEKIWANIA)
-    wynikiNiezawodnosc = []
-    pierwszaWartoscEmpirycznaNiezawodnosci = 1
-    wynikiNiezawodnosc.append(pierwszaWartoscEmpirycznaNiezawodnosci) 
-    for liczbaIteracji in range(1, len(wprowadzoneDane)+1):
-        wynikNiezawodnosc = (sumaLiczbDanych - sumowanieWartosci(liczbaIteracji, wprowadzoneDane)) / sumaLiczbDanych
-        wynikiNiezawodnosc.append(round(wynikNiezawodnosc, 3))
-        print("Empiryczna wartosc niezawodnosci dla wartości {} to: {}".format(liczbaIteracji, wynikiNiezawodnosc[liczbaIteracji]))   
-    plt.grid(True)
-    plt.plot(wynikiNiezawodnosc)
-elif wybierzOpcje == '3':
-    if liczbaDanych < 10:
-        print("Wybrano: Obliczanie funkcji gęstości prawdopodobieństwa f*(t)")
-        time.sleep(CZAS_OCZEKIWANIA)
-        wynikiGestosc = []
-        pierwszaWartoscEmpirycznaGestosci = 0
-        wynikiGestosc.append(pierwszaWartoscEmpirycznaGestosci)
-        print("Empiryczna wartość gęstości dla wartości 1 to: 0")
-        for liczbaIteracji in range(1, 9):
-            wynikGestosc = wprowadzoneDane[liczbaIteracji] / (sumaLiczbDanych * (liczbaIteracji - (liczbaIteracji-1)))
-            wynikiGestosc.append(round(wynikGestosc, 3))
-            print("Empiryczna wartość gęstości dla wartości {} to: {}".format(liczbaIteracji+1, wynikiGestosc[liczbaIteracji]))
-        plt.grid(True)
-        plt.plot(wynikiGestosc)
-    else:
-        print("Przy obliczaniu gęstości musi być maksymalnie 9 liczb! Wpisz wartości ponownie!")
+        suma_skumulowana += wartosc
 
-elif wybierzOpcje == '4':   
-    if liczbaDanych < 10:
-        print("Wybrano: Obliczanie funkcji intensywności uszkodzeń lambda*(t)")
-        time.sleep(CZAS_OCZEKIWANIA)
-        wynikiUszkodzen = []
-        pierwszaWartoscEmpirycznaUszkodzen = 0
-        wynikiUszkodzen.append(pierwszaWartoscEmpirycznaUszkodzen)
-        print("Empiryczna wartość uszkodzeń dla wartości 1 to: 0")
-        pomSumaElementow = 0
-        for liczbaIteracji in range(1,9):
-            pomSumaElementow = pomSumaElementow + wprowadzoneDane[liczbaIteracji]
-            pomSumaElementow2 = pomSumaElementow - wprowadzoneDane[liczbaIteracji]
-            licznik = wprowadzoneDane[liczbaIteracji]
-            mianownik = ((sumaLiczbDanych - pomSumaElementow2) * (liczbaIteracji - (liczbaIteracji - 1)))
-            wynikUszkodzen = licznik / mianownik
-            wynikiUszkodzen.append(round(wynikUszkodzen, 3))
-            print("Empiryczna wartość uszkodzeń dla wartości {} to: {}".format(liczbaIteracji+1, wynikiUszkodzen[liczbaIteracji]))    
-        plt.grid(True)
-        plt.plot(wynikiUszkodzen)
-    else:
-        print("Przy obliczaniu gęstości musi być maksymalnie 9 liczb! Wpisz wartości ponownie!")
-elif wybierzOpcje == '5':
-    if liczbaDanych == 10:
-        print("Wybrano: Obliczanie wskaznika ET z dystrybuanty F*(t)")
-        time.sleep(CZAS_OCZEKIWANIA)
-        wynikiDystrybuanta = []
-        wynikiSredniaTrwalosc = []
-        pomSumaElementow = 0
-        pierwszaWartoscEmpirycznaDystrybuanty = 0
-        wynikiDystrybuanta.append(pierwszaWartoscEmpirycznaDystrybuanty)
-        listaLiczbIteracji = []
-        for liczbaIteracji in range(1, len(wprowadzoneDane)):
-            listaLiczbIteracji.append(liczbaIteracji)
-            pomSumaElementow = pomSumaElementow + wprowadzoneDane[liczbaIteracji]
-            wynikDystrybuanta = pomSumaElementow / sumaLiczbDanych
-            wynikiDystrybuanta.append(round(wynikDystrybuanta, 3))
-            print("Empiryczna wartosc dystrybuanty dla wartości {} to: {}".format(liczbaIteracji, wynikiDystrybuanta[liczbaIteracji]))
-        for liczbaIteracji in range(1, 9):
-            wynikSredniaTrwalosc = (wynikiDystrybuanta[liczbaIteracji + 1] - wynikiDystrybuanta[liczbaIteracji]) * (liczbaIteracji+1)
-            wynikiSredniaTrwalosc.append(round(wynikSredniaTrwalosc, 3))    
-        ET = sum(wynikiSredniaTrwalosc) + wynikiDystrybuanta[1]
-        print(wynikiSredniaTrwalosc)
-        print("Średnia trwałość wynosi: {}".format(round(ET, 1)))
-        #plt.plot(listaLiczbIteracji, marker='x')
-        listaET = []
-        listaET.append(round(ET, 3))
-        plt.plot(listaET, marker='x')
-        plt.grid(True)
-        plt.show()
-elif wybierzOpcje == '6':
-    print("Wybrano: Koniec programu")
-    time.sleep(CZAS_OCZEKIWANIA) 
-    exit()      
+    # Wykres
+    plt.figure(figsize=(10, 6))
+    plt.plot(range(len(wyniki)), wyniki, marker='o', linewidth=2, color='red')
+    plt.grid(True, alpha=0.3)
+    plt.xlabel('t')
+    plt.ylabel('λ*(t)')
+    plt.title('Empiryczna funkcja intensywności uszkodzeń λ*(t)')
+    plt.tight_layout()
+    plt.show()
+
+
+def oblicz_et(dane: List[int], suma: int):
+    """
+    Oblicza i wyświetla wskaźnik ET (średni czas trwałości) z dystrybuanty F*(t).
+
+    Args:
+        dane: Lista wartości danych
+        suma: Suma wszystkich danych
+    """
+    print("\n" + "=" * 60)
+    print("OBLICZANIE WSKAŹNIKA ET (ŚREDNI CZAS TRWAŁOŚCI)")
+    print("=" * 60)
+
+    if len(dane) != 10:
+        print("UWAGA: Optymalna liczba danych dla ET to 10.")
+        odpowiedz = input("Czy chcesz kontynuować? (t/n): ").lower()
+        if odpowiedz != 't':
+            return
+
+    time.sleep(CZAS_OCZEKIWANIA)
+
+    # Obliczamy dystrybuantę
+    dystrybuanta = [0.0]
+    suma_skumulowana = 0
+
+    for i, wartosc in enumerate(dane, start=1):
+        suma_skumulowana += wartosc
+        f_t = suma_skumulowana / suma
+        dystrybuanta.append(round(f_t, 3))
+        print(f"F*({i}) = {dystrybuanta[i]:.3f}")
+
+    # Obliczamy ET jako sumę R*(t) dla t = 1, 2, 3, ...
+    # ET = ∑ R*(t) = ∑ [1 - F*(t)]
+    skladniki_et = []
+
+    print("\nObliczanie składników ET:")
+    for i in range(1, len(dystrybuanta)):
+        r_t = 1 - dystrybuanta[i]
+        skladniki_et.append(r_t)
+        print(f"R*({i}) = {r_t:.3f}")
+
+    et = sum(skladniki_et)
+
+    print("\n" + "=" * 60)
+    print(f"ŚREDNI CZAS TRWAŁOŚCI ET = {et:.3f}")
+    print("=" * 60)
+
+    # Wykres
+    plt.figure(figsize=(10, 6))
+    plt.plot([et], [0], marker='X', markersize=20, color='red',
+             label=f'ET = {et:.3f}')
+    plt.axvline(x=et, color='red', linestyle='--', alpha=0.5)
+    plt.grid(True, alpha=0.3)
+    plt.xlabel('ET')
+    plt.title(f'Średni czas trwałości ET = {et:.3f}')
+    plt.legend()
+    plt.tight_layout()
+    plt.show()
+
+
+def wyswietl_menu():
+    """Wyświetla menu główne programu."""
+    print("\n" + "=" * 60)
+    print("MENU".center(60))
+    print("=" * 60)
+    print("1. Obliczanie dystrybuanty F*(t)")
+    print("2. Obliczanie funkcji niezawodności R*(t)")
+    print("3. Obliczanie funkcji gęstości prawdopodobieństwa f*(t)")
+    print("4. Obliczanie funkcji intensywności uszkodzeń λ*(t)")
+    print("5. Obliczanie ET (średni czas trwałości)")
+    print("6. Wprowadź nowe dane")
+    print("7. Koniec programu")
+    print("=" * 60)
+
+
+def main():
+    """Główna funkcja programu."""
+    wyswietl_naglowek()
+
+    # Pobieranie danych
+    dane, suma = pobierz_dane()
+
+    # Główna pętla programu
+    while True:
+        wyswietl_menu()
+
+        wybor = input('Kliknij liczbę od 1 do 7, aby wybrać opcję: ')
+
+        if wybor == '1':
+            oblicz_dystrybuante(dane, suma)
+        elif wybor == '2':
+            oblicz_niezawodnosc(dane, suma)
+        elif wybor == '3':
+            oblicz_gestosc(dane, suma)
+        elif wybor == '4':
+            oblicz_intensywnosc_uszkodzen(dane, suma)
+        elif wybor == '5':
+            oblicz_et(dane, suma)
+        elif wybor == '6':
+            dane, suma = pobierz_dane()
+        elif wybor == '7':
+            print("\n" + "=" * 60)
+            print("KONIEC PROGRAMU")
+            print("=" * 60)
+            time.sleep(CZAS_OCZEKIWANIA)
+            break
+        else:
+            print(f"\n{KOMUNIKAT_BLEDU} Wybierz liczbę od 1 do 7.")
+            time.sleep(CZAS_OCZEKIWANIA)
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except KeyboardInterrupt:
+        print("\n\nProgram przerwany przez użytkownika.")
+        exit(0)
+    except Exception as e:
+        print(f"\n\nWystąpił nieoczekiwany błąd: {e}")
+        exit(1)
